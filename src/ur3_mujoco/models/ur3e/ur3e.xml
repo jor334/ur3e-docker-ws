@@ -1,0 +1,158 @@
+<!-- UR3E generado por tools/generar_modelo.py desde ur_description (Universal Robots). NO editar a mano: modificar el generador y regenerar. -->
+<mujoco model="ur3e">
+  <compiler angle="radian" meshdir="assets" autolimits="true" inertiafromgeom="false" />
+  <option timestep="0.002" integrator="implicitfast" />
+  <default>
+    <default class="ur3e">
+      <joint axis="0 0 1" />
+      <site size="0.005" rgba="1 0.4 0 1" group="4" />
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" />
+      </default>
+      <default class="collision">
+        <geom type="mesh" group="3" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="link_grey" rgba="0.82 0.82 0.82 1" specular="0.5" shininess="0.5" />
+    <material name="joint_grey" rgba="0.278 0.278 0.278 1" specular="0.1" shininess="0.1" />
+    <material name="ur_blue" rgba="0.49 0.678 0.8 1" specular="0.1" shininess="0.1" />
+    <material name="black" rgba="0.033 0.033 0.033 1" specular="0.1" shininess="0.1" />
+    <mesh name="base_black" file="base_black.obj" />
+    <mesh name="base_joint_grey" file="base_joint_grey.obj" />
+    <mesh name="base_collision" file="base_collision.stl" />
+    <mesh name="shoulder_black" file="shoulder_black.obj" />
+    <mesh name="shoulder_joint_grey" file="shoulder_joint_grey.obj" />
+    <mesh name="shoulder_ur_blue" file="shoulder_ur_blue.obj" />
+    <mesh name="shoulder_collision" file="shoulder_collision.stl" />
+    <mesh name="upperarm_black" file="upperarm_black.obj" />
+    <mesh name="upperarm_joint_grey" file="upperarm_joint_grey.obj" />
+    <mesh name="upperarm_link_grey" file="upperarm_link_grey.obj" />
+    <mesh name="upperarm_ur_blue" file="upperarm_ur_blue.obj" />
+    <mesh name="upperarm_collision" file="upperarm_collision.stl" />
+    <mesh name="forearm_black" file="forearm_black.obj" />
+    <mesh name="forearm_joint_grey" file="forearm_joint_grey.obj" />
+    <mesh name="forearm_link_grey" file="forearm_link_grey.obj" />
+    <mesh name="forearm_ur_blue" file="forearm_ur_blue.obj" />
+    <mesh name="forearm_collision" file="forearm_collision.stl" />
+    <mesh name="wrist1_black" file="wrist1_black.obj" />
+    <mesh name="wrist1_joint_grey" file="wrist1_joint_grey.obj" />
+    <mesh name="wrist1_ur_blue" file="wrist1_ur_blue.obj" />
+    <mesh name="wrist1_collision" file="wrist1_collision.stl" />
+    <mesh name="wrist2_black" file="wrist2_black.obj" />
+    <mesh name="wrist2_joint_grey" file="wrist2_joint_grey.obj" />
+    <mesh name="wrist2_ur_blue" file="wrist2_ur_blue.obj" />
+    <mesh name="wrist2_collision" file="wrist2_collision.stl" />
+    <mesh name="wrist3_link_grey" file="wrist3_link_grey.obj" />
+    <mesh name="wrist3_collision" file="wrist3_collision.stl" />
+  </asset>
+  <worldbody>
+    <body name="base_link" childclass="ur3e">
+      <body name="base_link_inertia" quat="0 0 0 1" gravcomp="1">
+        <inertial pos="0 0 0" mass="2" fullinertia="0.003053165445 0.003053165445 0.005625 0 0 0" />
+        <geom class="visual" mesh="base_black" material="black" />
+        <geom class="visual" mesh="base_joint_grey" material="joint_grey" />
+        <geom class="collision" mesh="base_collision" name="base_link_inertia_collision" />
+        <body name="shoulder_link" pos="0 0 0.15185" gravcomp="1">
+          <inertial pos="0 0 -0.02" mass="1.98" fullinertia="0.0027657 0.0025626 0.0021501 1.49e-05 9.6e-06 -0.0001873" />
+          <joint name="shoulder_pan_joint" axis="0 0 1" range="-6.283185307 6.283185307" armature="0.09643" actuatorfrcrange="-54 54" actuatorgravcomp="true" />
+          <geom class="visual" mesh="shoulder_black" material="black" />
+          <geom class="visual" mesh="shoulder_joint_grey" material="joint_grey" />
+          <geom class="visual" mesh="shoulder_ur_blue" material="ur_blue" />
+          <geom class="collision" mesh="shoulder_collision" name="shoulder_link_collision" />
+          <body name="upper_arm_link" quat="0.7071067811 0.7071067813 0 0" gravcomp="1">
+            <inertial pos="-0.11355 0 0.1157" mass="3.4445" fullinertia="0.0042623 0.0460284 0.0448947 -4.09e-05 -0.001496 -1.29e-05" />
+            <joint name="shoulder_lift_joint" axis="0 0 1" range="-6.283185307 6.283185307" armature="0.09643" actuatorfrcrange="-54 54" actuatorgravcomp="true" />
+            <geom class="visual" mesh="upperarm_black" material="black" />
+            <geom class="visual" mesh="upperarm_joint_grey" material="joint_grey" />
+            <geom class="visual" mesh="upperarm_link_grey" material="link_grey" />
+            <geom class="visual" mesh="upperarm_ur_blue" material="ur_blue" />
+            <geom class="collision" mesh="upperarm_collision" name="upper_arm_link_collision" />
+            <body name="forearm_link" pos="-0.24355 0 0" gravcomp="1">
+              <inertial pos="-0.1632 0 0.0238" mass="1.437" fullinertia="0.0010511 0.0113396 0.0110895 0 -3.31e-05 2.2e-06" />
+              <joint name="elbow_joint" axis="0 0 1" range="-3.141592654 3.141592654" armature="0.05" actuatorfrcrange="-28 28" actuatorgravcomp="true" />
+              <geom class="visual" mesh="forearm_black" material="black" />
+              <geom class="visual" mesh="forearm_joint_grey" material="joint_grey" />
+              <geom class="visual" mesh="forearm_link_grey" material="link_grey" />
+              <geom class="visual" mesh="forearm_ur_blue" material="ur_blue" />
+              <geom class="collision" mesh="forearm_collision" name="forearm_link_collision" />
+              <body name="wrist_1_link" pos="-0.2132 0 0.13105" gravcomp="1">
+                <inertial pos="0 -0.01 0" mass="0.871" fullinertia="0.0008174 0.0005497 0.0006844 -2.1e-06 -5e-07 -6.17e-05" />
+                <joint name="wrist_1_joint" axis="0 0 1" range="-6.283185307 6.283185307" armature="0.01607" actuatorfrcrange="-9 9" actuatorgravcomp="true" />
+                <geom class="visual" mesh="wrist1_black" material="black" />
+                <geom class="visual" mesh="wrist1_joint_grey" material="joint_grey" />
+                <geom class="visual" mesh="wrist1_ur_blue" material="ur_blue" />
+                <geom class="collision" mesh="wrist1_collision" name="wrist_1_link_collision" />
+                <body name="wrist_2_link" pos="0 -0.08535 -1.750557762e-11" quat="0.7071067811 0.7071067813 0 0" gravcomp="1">
+                  <inertial pos="0 0.01 0" mass="0.805" fullinertia="0.0006059 0.0003831 0.0005837 -6e-07 6e-07 2.71e-05" />
+                  <joint name="wrist_2_joint" axis="0 0 1" range="-6.283185307 6.283185307" armature="0.01607" actuatorfrcrange="-9 9" actuatorgravcomp="true" />
+                  <geom class="visual" mesh="wrist2_black" material="black" />
+                  <geom class="visual" mesh="wrist2_joint_grey" material="joint_grey" />
+                  <geom class="visual" mesh="wrist2_ur_blue" material="ur_blue" />
+                  <geom class="collision" mesh="wrist2_collision" name="wrist_2_link_collision" />
+                  <body name="wrist_3_link" pos="0 0.0921 -1.889002577e-11" quat="0.7071067811 -0.7071067813 0 0" gravcomp="1">
+                    <inertial pos="0 0 -0.02" mass="0.261" fullinertia="0.000108 0.0001086 0.0001371 -1e-07 -1e-07 -2e-07" />
+                    <joint name="wrist_3_joint" axis="0 0 1" armature="0.01607" actuatorfrcrange="-9 9" actuatorgravcomp="true" />
+                    <geom class="visual" mesh="wrist3_link_grey" material="link_grey" />
+                    <geom class="collision" mesh="wrist3_collision" name="wrist_3_link_collision" />
+                    <body name="ft_sensor" quat="0 1 0 0">
+                      <site name="ft_frame" />
+                    </body>
+                    <site name="flange" quat="0.5 -0.5 -0.5 -0.5" />
+                    <site name="tool0" />
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+      <site name="base" quat="0 0 0 1" />
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="base_link_inertia" body2="shoulder_link" />
+    <exclude body1="shoulder_link" body2="upper_arm_link" />
+    <exclude body1="upper_arm_link" body2="forearm_link" />
+    <exclude body1="forearm_link" body2="wrist_1_link" />
+    <exclude body1="wrist_1_link" body2="wrist_2_link" />
+    <exclude body1="wrist_2_link" body2="wrist_3_link" />
+  </contact>
+  <actuator>
+    <position name="shoulder_pan_joint" joint="shoulder_pan_joint" kp="2160" dampratio="1" ctrlrange="-6.283185307 6.283185307" />
+    <position name="shoulder_lift_joint" joint="shoulder_lift_joint" kp="2160" dampratio="1" ctrlrange="-6.283185307 6.283185307" />
+    <position name="elbow_joint" joint="elbow_joint" kp="1120" dampratio="1" ctrlrange="-3.141592654 3.141592654" />
+    <position name="wrist_1_joint" joint="wrist_1_joint" kp="360" dampratio="1" ctrlrange="-6.283185307 6.283185307" />
+    <position name="wrist_2_joint" joint="wrist_2_joint" kp="360" dampratio="1" ctrlrange="-6.283185307 6.283185307" />
+    <position name="wrist_3_joint" joint="wrist_3_joint" kp="360" dampratio="1" ctrlrange="-6.283185307 6.283185307" />
+  </actuator>
+  <sensor>
+    <jointpos name="shoulder_pan_joint_pos" joint="shoulder_pan_joint" />
+    <jointvel name="shoulder_pan_joint_vel" joint="shoulder_pan_joint" />
+    <jointactuatorfrc name="shoulder_pan_joint_actuatorfrc" joint="shoulder_pan_joint" />
+    <jointpos name="shoulder_lift_joint_pos" joint="shoulder_lift_joint" />
+    <jointvel name="shoulder_lift_joint_vel" joint="shoulder_lift_joint" />
+    <jointactuatorfrc name="shoulder_lift_joint_actuatorfrc" joint="shoulder_lift_joint" />
+    <jointpos name="elbow_joint_pos" joint="elbow_joint" />
+    <jointvel name="elbow_joint_vel" joint="elbow_joint" />
+    <jointactuatorfrc name="elbow_joint_actuatorfrc" joint="elbow_joint" />
+    <jointpos name="wrist_1_joint_pos" joint="wrist_1_joint" />
+    <jointvel name="wrist_1_joint_vel" joint="wrist_1_joint" />
+    <jointactuatorfrc name="wrist_1_joint_actuatorfrc" joint="wrist_1_joint" />
+    <jointpos name="wrist_2_joint_pos" joint="wrist_2_joint" />
+    <jointvel name="wrist_2_joint_vel" joint="wrist_2_joint" />
+    <jointactuatorfrc name="wrist_2_joint_actuatorfrc" joint="wrist_2_joint" />
+    <jointpos name="wrist_3_joint_pos" joint="wrist_3_joint" />
+    <jointvel name="wrist_3_joint_vel" joint="wrist_3_joint" />
+    <jointactuatorfrc name="wrist_3_joint_actuatorfrc" joint="wrist_3_joint" />
+    <framepos name="tool0_pos" objtype="site" objname="tool0" />
+    <framequat name="tool0_quat" objtype="site" objname="tool0" />
+    <force name="ft_force" site="ft_frame" />
+    <torque name="ft_torque" site="ft_frame" />
+  </sensor>
+  <keyframe>
+    <key name="home" qpos="0 -1.57 0 -1.57 0 0" ctrl="0 -1.57 0 -1.57 0 0" />
+    <key name="zero" qpos="0 0 0 0 0 0" ctrl="0 0 0 0 0 0" />
+  </keyframe>
+</mujoco>

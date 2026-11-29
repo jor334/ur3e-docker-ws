@@ -1,0 +1,5 @@
+# MuJoCo para Python (generador del modelo y visor). MISMA versión que trae mujoco_vendor (ros-jazzy-mujoco-vendor),
+# que es la que usa la simulación en C++. Si se actualiza mujoco_vendor, actualizar aquí.
+mujoco==3.12.0
+trimesh
+pycollada

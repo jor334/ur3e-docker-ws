@@ -1,0 +1,24 @@
+# Entorno de desarrollo del equipo.
+#   docker compose up -d --build        # construir y arrancar
+#   docker compose exec ros bash        # abrir una terminal dentro
+#   docker compose down                 # parar
+services:
+  ros:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: ur3e_docker_ws:jazzy
+    init: true
+    volumes:
+      - .:/ws                  # el repo: se edita fuera y se compila dentro
+      - build:/ws/build        # lo compilado va en volúmenes de Docker, no en el repo
+      - install:/ws/install
+      - log:/ws/log
+    ports:
+      - "8765:8765"            # foxglove_bridge: Foxglove (o cualquier cliente WebSocket) desde fuera
+      - "8080:8080"            # ur3_panel_web: panel de pruebas en el navegador (http://localhost:8080)
+
+volumes:
+  build:
+  install:
+  log:

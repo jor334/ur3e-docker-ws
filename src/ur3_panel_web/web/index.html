@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel UR3e</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="titulo"><strong>UR3e</strong> <span>panel de pruebas</span></div>
+    <div id="insignia" class="insignia">Conectando…</div>
+    <button id="parar" class="parar" title="Atajo: tecla Esc">PARAR <kbd>Esc</kbd></button>
+  </header>
+
+  <main>
+    <section class="columna">
+      <article class="tarjeta">
+        <h2>Mover por juntas</h2>
+        <p class="ayuda">Elige la postura objetivo y pulsa <b>Mover</b>. Antes de mover se comprueba con el
+          modelo del brazo que no choca consigo mismo ni con la mesa.</p>
+        <div class="juntas-cabecera"><span>Junta</span><span></span><span>Objetivo</span><span>Actual</span><span></span></div>
+        <div id="juntas"></div>
+        <div class="fila">
+          <label>Paso de − / +
+            <select id="paso"><option>1</option><option selected>5</option><option>10</option><option>45</option></select>°
+          </label>
+          <button id="copiar" type="button">Objetivo = postura actual</button>
+        </div>
+        <div class="fila velocidad">
+          <label for="velocidad">Velocidad</label>
+          <input type="range" id="velocidad" min="5" max="100" step="5" value="30">
+          <output id="velocidad-texto"></output>
+        </div>
+        <div class="fila acciones">
+          <button id="comprobar" type="button">Comprobar</button>
+          <button id="mover" type="button" class="primario">Mover</button>
+        </div>
+        <div id="progreso" class="progreso" hidden><div></div></div>
+        <p id="resultado" class="resultado" role="status"></p>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Posturas</h2>
+        <p class="ayuda">Cargan el objetivo, no mueven. Luego pulsa <b>Mover</b>.</p>
+        <div id="posturas" class="botones"></div>
+        <h3>Guardadas en este navegador</h3>
+        <div id="guardadas" class="botones"><span class="vacio">Ninguna todavía</span></div>
+        <form id="guardar" class="fila">
+          <input id="nombre-postura" placeholder="Nombre para el objetivo actual" required>
+          <button>Guardar</button>
+        </form>
+      </article>
+    </section>
+
+    <section class="columna">
+      <article class="tarjeta">
+        <h2>Conexión</h2>
+        <ul id="conexion" class="estado"></ul>
+      </article>
+
+      <article class="tarjeta" id="tarjeta-real">
+        <h2>Robot real</h2>
+        <p class="ayuda" id="real-ayuda"></p>
+        <ol class="pasos">
+          <li><button data-dashboard="encender">Encender</button></li>
+          <li><button data-dashboard="frenos">Liberar frenos</button></li>
+          <li><button data-dashboard="play">Play programa External Control</button></li>
+        </ol>
+        <div class="botones">
+          <button data-dashboard="desbloquear">Desbloquear parada de protección</button>
+          <button data-dashboard="cerrar_aviso">Cerrar aviso de la tablet</button>
+          <button data-dashboard="parar_programa">Parar programa</button>
+          <button data-dashboard="apagar" class="peligro">Apagar</button>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Herramienta (TCP)</h2>
+        <p class="ayuda">Posición de la brida (<code>tool0</code>) en el marco <i>Base</i>: deben coincidir con
+          la tablet (Mover → Posición de la herramienta, con el TCP en la brida).</p>
+        <dl id="tcp" class="tcp"></dl>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Registro</h2>
+        <ul id="registro" class="registro"></ul>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Ver el brazo</h2>
+        <ul class="ver">
+          <li><b>Foxglove</b>: Open connection → Foxglove WebSocket → <code id="url-foxglove"></code></li>
+          <li><b>MuJoCo</b>: <code>ur3e_sim.launch.py viewer:=true</code> (con pantalla) o un visor espejo
+            conectado al mismo puerto</li>
+          <li><b>Robot real</b>: la tablet y, sobre todo, mirarlo.</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <script src="panel.js"></script>
+</body>
+</html>

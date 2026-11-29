@@ -1,0 +1,10 @@
+<library path="ur3_mujoco_hardware">
+  <class name="ur3_mujoco_hardware/MujocoURSystem"
+         type="ur3_mujoco_hardware::MujocoURSystem"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>
+      Hardware interface de ros2_control que simula un brazo UR con MuJoCo, con las mismas
+      interfaces que ur_robot_driver/URPositionHardwareInterface.
+    </description>
+  </class>
+</library>
