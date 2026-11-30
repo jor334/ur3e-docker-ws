@@ -19,7 +19,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Dependencias declaradas en los package.xml del workspace (rosdep las resuelve)
 COPY src/ur3_mujoco/package.xml /tmp/rosdep/ur3_mujoco/package.xml
 COPY src/ur3_mujoco_hardware/package.xml /tmp/rosdep/ur3_mujoco_hardware/package.xml
-COPY src/ur3_panel_web/package.xml /tmp/rosdep/ur3_panel_web/package.xml
 RUN apt-get update && rosdep update --rosdistro jazzy \
     && rosdep install --from-paths /tmp/rosdep --ignore-src -y --rosdistro jazzy \
     && rm -rf /var/lib/apt/lists/* /tmp/rosdep

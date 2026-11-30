@@ -16,7 +16,9 @@ services:
       - log:/ws/log
     ports:
       - "8765:8765"            # foxglove_bridge: Foxglove (o cualquier cliente WebSocket) desde fuera
-      - "8080:8080"            # ur3_panel_web: panel de pruebas en el navegador (http://localhost:8080)
+      # Robot real: la caja de control del UR se conecta DE VUELTA a estos puertos del driver
+      # (reverse, script_sender, trajectory, script_command). Lanzar el driver con reverse_ip:=<IP de tu PC>.
+      - "50001-50004:50001-50004"
 
 volumes:
   build:
