@@ -111,6 +111,12 @@ hardware_interface::CallbackReturn MujocoURSystem::on_configure(
     pose_.clear();
     for (const auto & info : info_.sensors) {
       if (termina_en(info.name, "tcp_fts_sensor")) {
+        // El UR3 CB3 no tiene sensor de fuerza en la brida (y su modelo tampoco), aunque la descripción
+        // de UR lo declare: entonces la interfaz se queda en 0, como en el robot real.
+        if (mj_name2id(model_, mjOBJ_SENSOR, "ft_force") < 0) {
+          RCLCPP_INFO(get_logger(), "El modelo no tiene sensor de fuerza/par: %s queda en 0", info.name.c_str());
+          continue;
+        }
         site_ft_ = id_mujoco(model_, mjOBJ_SITE, "ft_frame");
         sensor_fuerza_ = id_mujoco(model_, mjOBJ_SENSOR, "ft_force");
         sensor_par_ = id_mujoco(model_, mjOBJ_SENSOR, "ft_torque");

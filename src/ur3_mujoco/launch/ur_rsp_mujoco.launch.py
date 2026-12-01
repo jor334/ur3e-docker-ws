@@ -39,7 +39,7 @@ def generar(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('ur_type', default_value='ur3e'),
+        DeclareLaunchArgument('ur_type', default_value='ur3'),
         DeclareLaunchArgument('kinematics_params_file', default_value='',
                               description='YAML de calibración (vacío = cinemática nominal de UR)'),
         OpaqueFunction(function=generar),

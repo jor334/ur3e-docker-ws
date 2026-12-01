@@ -1,19 +1,20 @@
-# UR3e con ROS 2: simulación en MuJoCo y robot real con el mismo driver
+# UR3 con ROS 2: simulación en MuJoCo y robot real con el mismo driver
 
-Workspace de ROS 2 **Jazzy** (Ubuntu 24.04) para el brazo **UR3e**, sin pinza por ahora.
+Workspace de ROS 2 **Jazzy** (Ubuntu 24.04) para el brazo **UR3** (CB3), sin pinza por ahora.
+También sirve para el UR3e con `ur_type:=ur3e`.
 
 Se usa **el driver oficial de Universal Robots** (`ur_robot_driver`, paquete `ros-jazzy-ur`) tanto en
 simulación como con el robot real. Lo único que cambia es el *hardware interface* de ros2_control, el "enchufe":
 
 ```
-          tus nodos / mover / MoveIt / RViz / Foxglove     ← no saben si es simulación o real
+     panel web / mover / MoveIt / RViz / Foxglove     ← no saben si es simulación o real
                               │  tópicos y acciones de ROS
      ur_control.launch.py  (driver oficial de UR: mismos controladores, tópicos y acciones)
-                              │  ros2_control, 500 Hz
+                              │  ros2_control: 125 Hz (UR3) o 500 Hz (UR3e)
                  ┌────────────┴─────────────┐
         SIMULACIÓN                         REAL
   ur3_mujoco_hardware/MujocoURSystem   ur_robot_driver/URPositionHardwareInterface
-  (física de MuJoCo)                   (red → caja de control → UR3e)
+  (física de MuJoCo)                   (red → caja de control → brazo)
 ```
 
 ## Estructura
@@ -26,8 +27,9 @@ simulación como con el robot real. Lo único que cambia es el *hardware interfa
 │   └── requirements.txt          MuJoCo para Python (misma versión que mujoco_vendor)
 └── src/
     ├── ur3_mujoco_hardware/      C++: el enchufe de ros2_control que mueve MuJoCo
+    ├── ur3_panel_web/            Python: panel web de pruebas (mover por juntas, estado de la conexión)
     └── ur3_mujoco/               Python: modelos MuJoCo, launch y herramientas
-        ├── launch/ur3e_sim.launch.py      simulación completa
+        ├── launch/ur3_sim.launch.py      simulación completa
         ├── launch/ur_rsp_mujoco.launch.py descripción oficial con el enchufe de MuJoCo
         ├── ur3_mujoco/mover.py            mover el brazo a una postura (sim o real)
         ├── ur3_mujoco/visor.py            ventana de MuJoCo que sigue a /joint_states
@@ -50,13 +52,14 @@ source install/setup.bash
 - El repo se monta en `/ws`: el código se edita fuera y se compila dentro.
 - `build/`, `install/` y `log/` viven en volúmenes de Docker, no en el repo.
 - Puerto **8765**: Foxglove se conecta a `ws://localhost:8765`.
+- Puerto **8080**: el panel web, `http://localhost:8080`.
 - Puertos **50001–50004**: los usa el robot real para conectarse de vuelta al driver.
 - En Docker no hay ventanas: para ver el robot, Foxglove.
 
 ### Opción B: Ubuntu 24.04 nativo (Linux o WSL en Windows)
 
 ```bash
-sudo apt update && sudo apt upgrade          # IMPORTANTE: todo ROS en la misma versión
+sudo apt update && sudo apt upgrade          
 sudo apt install ros-jazzy-ur ros-jazzy-foxglove-bridge ros-jazzy-ros2controlcli python3-pip
 rosdep install --from-paths src --ignore-src -y
 python3 -m pip install --user --break-system-packages -r docker/requirements.txt
@@ -76,12 +79,40 @@ Hay que recompilar al cambiar C++ (`ur3_mujoco_hardware`) o `setup.py`; los `.py
 ## Simulación
 
 ```bash
-ros2 launch ur3_mujoco ur3e_sim.launch.py viewer:=true        # driver de UR + MuJoCo + ventana de MuJoCo
-ros2 launch ur3_mujoco ur3e_sim.launch.py launch_rviz:=true   # con RViz en vez de la ventana
-ros2 launch ur3_mujoco ur3e_sim.launch.py                     # sin ventanas (Docker): ver con Foxglove
+ros2 launch ur3_mujoco ur3_sim.launch.py viewer:=true        # driver de UR + MuJoCo + ventana de MuJoCo
+ros2 launch ur3_mujoco ur3_sim.launch.py launch_rviz:=true   # con RViz en vez de la ventana
+ros2 launch ur3_mujoco ur3_sim.launch.py                     # sin ventanas (Docker): ver con Foxglove
+ros2 launch ur3_mujoco ur3_sim.launch.py ur_type:=ur3e       # el UR3e en vez del UR3
 ```
 
-En otra terminal, mover el brazo:
+### Panel web (`ur3_panel_web`)
+
+Página para mover el brazo y ver el estado de la conexión, **la misma en simulación y con el robot real**
+(solo habla con el driver de UR). Se lanza encima del driver, en otra terminal:
+
+```bash
+source install/setup.bash
+ros2 launch ur3_panel_web panel.launch.py          # y abrir http://localhost:8080
+ros2 launch ur3_panel_web panel.launch.py velocidad_max:=20   # más lento (°/s con el deslizador al 100 %)
+```
+
+| Parte del panel | Qué hace |
+|---|---|
+| Insignia arriba | `SIMULACIÓN · MuJoCo` o `ROBOT REAL` (según el enchufe que ha cargado ros2_control) |
+| **PARAR** (o tecla Esc) | Cancela el movimiento: el controlador para y mantiene la postura |
+| Mover por juntas | Objetivo por junta (deslizador, número o −/+), **Comprobar** y **Mover**. Grados, como la tablet |
+| Posturas | Predefinidas en `config/posturas.yaml`; las propias se guardan en el navegador |
+| Conexión | Driver, hardware, `/joint_states` (Hz), controlador, modo del robot, seguridad, programa External Control, velocidad de la tablet |
+| Robot real | Botones del dashboard de UR: encender, liberar frenos, Play, desbloquear parada de protección… |
+| Herramienta (TCP) | Pose de `tool0` en el marco `base`, en mm y vector de rotación: **los mismos números que la tablet** |
+
+Antes de mover comprueba con el modelo MuJoCo que el camino no choca (el brazo consigo mismo o a menos
+de 2 cm de la mesa), los límites de junta y la velocidad; con el robot real, además, que la seguridad
+sea NORMAL, el robot esté en RUNNING y el programa External Control en marcha.
+
+### Desde la terminal
+
+Mover el brazo a una postura:
 
 ```bash
 ros2 run ur3_mujoco mover home                   # posturas: home, delante, izquierda, derecha, recogido
@@ -94,106 +125,73 @@ que usa MoveIt y que acepta el robot real. Ctrl+C cancela el movimiento. **No co
 
 ## Robot real
 
-Antes, en la tablet del UR3e:
-1. Instalar el URCap **External Control** y, en su configuración, poner la **IP de tu PC** (Host IP) y el puerto 50002.
-2. Crear un programa con el nodo External Control.
-3. Poner la tablet en modo **Remoto** (o darle Play al programa a mano).
+Cómo se conecta al robot sin esos scripts
 
-En tu PC: IP fija en la misma red que el robot, y comprobar `ping <IP del robot>`.
+Los scripts solo hacían más cómodo lo que el driver oficial de UR ya hace solo. La conexión real es así:
 
-```bash
-ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur3e robot_ip:=<IP del robot> \
-  reverse_ip:=<IP de tu PC> launch_rviz:=true
-ros2 run ur3_mujoco mover home --segundos 10     # en otra terminal; despacio la primera vez
+1. Tu PC y el robot en la misma red. Conecta el cable a la red del laboratorio y comprueba:
+
+ping <IP del robot>
+
+La IP del robot está en la tablet: Configurar robot → Red.
+
+2. En la tablet, en la configuración del URCap External Control: pon la IP de tu PC y el puerto 50002. Luego carga el programa ExternalControl. En el UR3 de la generación anterior (CB3), además, deshabilita EtherNet/IP en la pestaña Instalación.
+
+3. Lanzar el driver (terminal 1):
+
+ros2 launch ur_robot_driver ur_control.launch.py ur_type:=ur3 robot_ip:=<IP del robot> launch_rviz:=true
+
+4. Dar Play en la tablet. En la terminal debe aparecer Robot connected to reverse interface.
+
+5. El panel (terminal 2):
+
+ros2 launch ur3_panel_web panel.launch.py
+
+Abre http://localhost:8080: la insignia dice ROBOT REAL y lo mueves igual que en la simulación.
+
+Qué pasa por dentro: la conexión va en los dos sentidos.
+
+Tu PC → robot: el driver se conecta al robot para leer su estado (puerto 30004) y darle órdenes (29999).
+Robot → tu PC: al darle Play, el programa ExternalControl se conecta de vuelta a tu PC por los puertos 50001–50004. Por ese canal recibe 125 veces por segundo a dónde mover cada junta.
+
+Por eso la tablet necesita la IP de tu PC. Y por eso, si usas Docker en el Mac, añades reverse_ip:=<IP de tu Mac> al comando del paso 3: dentro de Docker el driver no conoce la IP real del Mac, y los puertos 50001–50004 de compose.yaml dejan pasar esa conexión de vuelta.
+
+Al lanzar el driver sin la calibración del brazo, la posición que calcula ROS puede diferir unos milímetros de la que muestra la tablet. Para probar que se conecta y se mueve no importa.
+
+## Flujo de una orden: del panel al brazo
+
 ```
-
-- `reverse_ip` es la IP **de tu PC en la red del robot** (en Docker, la del Mac o Windows, no la del
-  contenedor). El robot se conecta de vuelta a ella por los puertos 50001–50004.
-- Con Linux nativo no hace falta `reverse_ip`: el driver la detecta solo.
-- Probar primero cada postura en simulación.
-
-## Cómo funciona
-
-### Nodos y tópicos principales
-
-| Qué | Nombre | Para qué |
-|---|---|---|
-| Estado de las juntas | `/joint_states` (500 Hz) | posición, velocidad y esfuerzo de cada junta |
-| Mover por trayectoria | acción `/scaled_joint_trajectory_controller/follow_joint_trajectory` | lo que usan `mover` y MoveIt |
-| Descripción del robot | `/robot_description` | el URDF; RViz y Foxglove dibujan el robot con él |
-| Transformaciones | `/tf`, `/tf_static` | dónde está cada eslabón (de `robot_state_publisher`) |
-| Fuerza en la brida | `/force_torque_sensor_broadcaster/wrench` | sensor de fuerza/par del UR3e |
-| Velocidad del robot | `/speed_scaling_state_broadcaster/speed_scaling` | el deslizador de la tablet |
-
-Para explorar:
-```bash
-ros2 node list
-ros2 topic list
-ros2 control list_controllers            # los mismos controladores que con el robot real
-ros2 control list_hardware_components    # en simulación: ur3_mujoco_hardware/MujocoURSystem
-ros2 topic echo /joint_states            # las juntas van en orden alfabético
+┌────────────┐  POST /api/mover          ┌────────────┐
+│ panel.html │  {6 ángulos, velocidad}   │  panel.py  │  revisa choques, límites y estado
+│ (panel.js) │ ────────── HTTP ────────► │ (nodo ROS) │  calcula la duración
+└────────────┘                           └─────┬──────┘
+      ▲  estado 10 veces/s (HTTP)              │ ACCIÓN de ROS: follow_joint_trajectory
+      │                                        │ "ve a estos 6 ángulos en X s"
+      │                                        │ (aceptar · cancelar · resultado final)
+      │                                        ▼
+      │          ┌──────────────── ros2_control_node ───────────────────────────────┐
+      │          │  (ros2_control = el MARCO: reloj de 8 ms + ranuras + variables)  │
+      │          │                                                                  │
+      │          │   CONTROLADOR  scaled_joint_trajectory_controller  (de UR)       │
+      │          │     · calcula la curva suave de A a B (una vez)                  │
+      │          │     · cada 8 ms: "ahora el codo en 47,3°" → variable de orden    │
+      │          │     · vigila que el brazo siga la curva → resultado final        │
+      │          │                    │                  ▲                          │
+      │          │       escribe orden│                  │lee estado                │
+      │          │                    ▼                  │                          │
+      │          │      variables (interfaces): elbow_joint/position, ...           │
+      │          │                    │                  ▲                          │
+      │          │             write()│                  │read()                    │
+      │          │                    ▼                  │                          │
+      │          │   ENCHUFE (hardware interface) = el que TRADUCE                  │
+      │          │     ├─ REAL:   URPositionHardwareInterface (driver de UR)        │
+      │          │     │          ángulos → red (50001) → External Control → servoj │
+      │          │     │          estado  ← red (30004, RTDE)                       │
+      │          │     └─ SIMULACIÓN: MujocoURSystem (TU código C++)                │
+      │          │                ángulos → motores de MuJoCo → física 8 ms         │
+      │          └────────────────────────────────┬─────────────────────────────────┘
+      │                                           │ joint_state_broadcaster
+      │                                           ▼
+      └──────────────────── /joint_states (tópico, 125 Hz): los ángulos reales
+                            lo leen panel.py, robot_state_publisher (/tf), RViz, visor
 ```
-
-### El camino de una orden
-
-1. `mover` (o MoveIt) manda una **trayectoria** a la acción del `scaled_joint_trajectory_controller`.
-2. El controlador, dentro de `ros2_control_node`, calcula 500 veces por segundo la posición que debe tener
-   cada junta y la escribe en la interfaz de órdenes `position`.
-3. El **enchufe** la recoge:
-   - en simulación, `MujocoURSystem` la usa como referencia del servo de cada junta y avanza la física de
-     MuJoCo 2 ms;
-   - con el robot real, el driver la manda por la red a la caja de control.
-4. El enchufe devuelve la posición real de las juntas, `joint_state_broadcaster` la publica en
-   `/joint_states` y `robot_state_publisher` la convierte en `/tf`.
-
-### El enchufe de MuJoCo (`ur3_mujoco_hardware`)
-
-`ur_rsp_mujoco.launch.py` genera la descripción oficial del UR con `use_mock_hardware:=true` y cambia
-una sola línea: el robot falso oficial (`mock_components/GenericSystem`) por
-`ur3_mujoco_hardware/MujocoURSystem`, que hereda de él y añade la física. Así el driver de UR arranca
-igual que siempre, con todos sus controladores.
-
-| Interfaz | En simulación |
-|---|---|
-| juntas: posición, velocidad, esfuerzo | salen de MuJoCo |
-| órdenes de posición (trayectorias) | referencia del servo, como `servoj` |
-| órdenes de velocidad (`forward_velocity_controller`) | se integran a posición, como `speedj` |
-| órdenes de par (`forward_effort_controller`) | par directo, con compensación de gravedad |
-| `tcp_fts_sensor` (fuerza/par) | sensor en la brida, en `tool0` (**signo por validar con el robot**) |
-| `tcp_pose` | pose de `tool0` respecto a `base` |
-| `speed_scaling` | sigue a `set_speed_slider`, como el deslizador de la tablet |
-
-**¿Por qué no `mujoco_ros2_control`?** Con `ros-jazzy-mujoco-ros2-control` 0.1.2 no exporta las
-interfaces GPIO que declara la descripción del UR y ros2_control no arranca.
-
-La ventana de MuJoCo (`visor.py`, con `viewer:=true`) es solo un **espejo**: dibuja lo que llega por
-`/joint_states`. La física de verdad corre dentro de `ros2_control_node`. Por eso el visor también sirve
-con el robot real.
-
-### El modelo MuJoCo
-
-Generado por `tools/generar_modelo.py` desde `ur_description`, el mismo paquete que usa el driver real.
-
-| Aspecto | Origen |
-|---|---|
-| Cinemática, masas, inercias, límites | oficiales de UR (verificado contra el URDF y la tabla DH) |
-| Mallas visuales y de colisión | oficiales de UR |
-| Control interno del UR | **emulado**: servo de posición + compensación de gravedad, con el par máximo real |
-| Sensor de fuerza/par | **emulado** (solo UR3e) |
-| Inercia de rotor y rigidez del servo | **estimadas**: UR no las publica |
-
-MuJoCo es la versión de `mujoco_vendor` (3.12.0); `docker/requirements.txt` fija la misma para Python.
-
-Regenerar (al actualizar `ur_description` o con una calibración):
-```bash
-python3 src/ur3_mujoco/tools/generar_modelo.py --ur-type ur3e
-```
-
-Calibración de tu brazo (con el robot conectado):
-```bash
-ros2 launch ur_calibration calibration_correction.launch.py robot_ip:=<IP> \
-  target_filename:=$PWD/src/ur3_mujoco/config/ur3e_calibracion.yaml
-python3 src/ur3_mujoco/tools/generar_modelo.py --ur-type ur3e \
-  --kinematics src/ur3_mujoco/config/ur3e_calibracion.yaml
-```
-El mismo YAML se usa en la simulación (`kinematics_params_file:=...`) y en el driver real.

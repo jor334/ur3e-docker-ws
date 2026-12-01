@@ -18,7 +18,7 @@ class Visor(Node):
 
     def __init__(self):
         super().__init__('visor_mujoco')
-        ur_type = self.declare_parameter('ur_type', 'ur3e').value
+        ur_type = self.declare_parameter('ur_type', 'ur3').value
         ruta = os.path.join(get_package_share_directory('ur3_mujoco'), 'models', ur_type, 'scene.xml')
         self.model = mujoco.MjModel.from_xml_path(ruta)
         self.data = mujoco.MjData(self.model)
