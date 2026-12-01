@@ -81,7 +81,7 @@ class Panel(Node):
         super().__init__('panel_web')
         self.puerto = self.declare_parameter('puerto', 8080).value
         self.velocidad_max = self.declare_parameter('velocidad_max', 45.0).value  # °/s en la junta más rápida
-        ur_type = self.declare_parameter('ur_type', 'ur3e').value
+        ur_type = self.declare_parameter('ur_type', 'ur3').value
         margen = self.declare_parameter('margen_suelo', 0.02).value               # m
 
         compartido = get_package_share_directory('ur3_panel_web')

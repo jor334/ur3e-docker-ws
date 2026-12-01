@@ -27,6 +27,7 @@ setup(
     entry_points={
         'console_scripts': [
             'visor = ur3_mujoco.visor:main',
+            'mover = ur3_mujoco.mover:main',
         ],
     },
 )

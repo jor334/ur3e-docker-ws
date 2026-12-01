@@ -1,8 +1,8 @@
 """UR3e simulado en MuJoCo con el driver OFICIAL de Universal Robots.
 
-    ros2 launch ur3_mujoco ur3e_sim.launch.py                    # simulación + foxglove_bridge
-    ros2 launch ur3_mujoco ur3e_sim.launch.py viewer:=true        # + ventana de MuJoCo (necesita pantalla)
-    ros2 launch ur3_mujoco ur3e_sim.launch.py launch_rviz:=true   # + RViz (necesita pantalla)
+    ros2 launch ur3_mujoco ur3_sim.launch.py                    # simulación + foxglove_bridge
+    ros2 launch ur3_mujoco ur3_sim.launch.py viewer:=true        # + ventana de MuJoCo (necesita pantalla)
+    ros2 launch ur3_mujoco ur3_sim.launch.py launch_rviz:=true   # + RViz (necesita pantalla)
 
 Es el mismo ur_control.launch.py que se usa con el robot real (mismos controladores, tópicos y
 acciones); lo único distinto es el "enchufe" de ros2_control, que en vez de hablar con el robot por
@@ -45,7 +45,7 @@ def generate_launch_description():
                  parameters=[{'ur_type': LaunchConfiguration('ur_type')}],
                  condition=IfCondition(LaunchConfiguration('viewer')))
     return LaunchDescription([
-        DeclareLaunchArgument('ur_type', default_value='ur3e', choices=['ur3', 'ur3e']),
+        DeclareLaunchArgument('ur_type', default_value='ur3', choices=['ur3', 'ur3e']),
         DeclareLaunchArgument('launch_rviz', default_value='false'),
         DeclareLaunchArgument('viewer', default_value='false', description='Ventana de MuJoCo'),
         DeclareLaunchArgument('foxglove', default_value='true',

@@ -147,7 +147,7 @@ function pintarConexion(e, conectado) {
   if (!e || !conectado) { $('#conexion').innerHTML = lista.join(''); return; }
 
   lista.push(e.driver ? item('ok', 'Driver de UR (controller_manager)')
-    : item('error', 'Driver de UR (controller_manager)', 'no responde: arranca ur3e_sim.launch.py o ur_control.launch.py'));
+    : item('error', 'Driver de UR (controller_manager)', 'no responde: arranca ur3_sim.launch.py o ur_control.launch.py'));
 
   const hw = e.hardware.map((h) => `${h.plugin} (${h.estado})`).join(', ');
   const tipos = { simulacion: 'Simulación con MuJoCo', real: 'Robot real', falso: 'Robot falso (sin física)' };
